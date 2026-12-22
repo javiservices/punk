@@ -246,6 +246,12 @@ fn hash_fd_poll_read() -> i64 {
     h = h_ext(h, 108) h = h_ext(h, 95) h = h_ext(h, 114) h = h_ext(h, 101) h = h_ext(h, 97) h = h_ext(h, 100)
     return h
 }
+fn hash_x11_blit_2x() -> i64 {
+    let mut h = h4(120, 49, 49, 95)
+    h = h_ext(h, 98) h = h_ext(h, 108) h = h_ext(h, 105) h = h_ext(h, 116)
+    h = h_ext(h, 95) h = h_ext(h, 50) h = h_ext(h, 120)
+    return h
+}
 fn hash_print_f64() -> i64 {
     let mut h = h5(112, 114, 105, 110, 116)
     h = h_ext(h, 95) h = h_ext(h, 102) h = h_ext(h, 54) h = h_ext(h, 52)
@@ -1026,6 +1032,86 @@ fn emit_rt_builtin(code: &mut VecI64, h: i64) -> i64 {
         emit_u8(code, 184) emit_i32(code, 1)                                      // mov eax, 1 (SYS_write)
         emit_u8(code, 15) emit_u8(code, 5)                                        // syscall
         emit_u8(code, 72) emit_u8(code, 131) emit_u8(code, 196) emit_u8(code, 8)  // add rsp, 8
+        return 1
+    }
+    if h == hash_x11_blit_2x() {
+        // Ultra-fast 320x200 -> 640x400 24-bit TrueColor X11 PutImage blitter (0 libc, <0.5ms/frame!)
+        // Args: rdi=fd, rsi=drawable, rdx=gc, rcx=&fb (VecI64 of 64000 0x00RRGGBB pixels)
+        emit_u8(code, 83) emit_u8(code, 65) emit_u8(code, 84) emit_u8(code, 65) emit_u8(code, 85)
+        emit_u8(code, 65) emit_u8(code, 86) emit_u8(code, 65) emit_u8(code, 87)                   // push rbx,r12,r13,r14,r15
+        emit_u8(code, 73) emit_u8(code, 137) emit_u8(code, 252)                                   // mov r12, rdi (fd)
+        emit_u8(code, 73) emit_u8(code, 137) emit_u8(code, 245)                                   // mov r13, rsi (drawable)
+        emit_u8(code, 73) emit_u8(code, 137) emit_u8(code, 214)                                   // mov r14, rdx (gc)
+        emit_u8(code, 76) emit_u8(code, 139) emit_u8(code, 57)                                    // mov r15, [rcx] (fb.ptr)
+        // SYS_mmap(0, 131072, 3, 34, -1, 0)
+        emit_u8(code, 49) emit_u8(code, 255)                                                      // xor edi, edi
+        emit_u8(code, 190) emit_i32(code, 131072)                                                 // mov esi, 131072
+        emit_u8(code, 186) emit_i32(code, 3)                                                      // mov edx, 3
+        emit_u8(code, 65) emit_u8(code, 186) emit_i32(code, 34)                                   // mov r10d, 34
+        emit_u8(code, 73) emit_u8(code, 199) emit_u8(code, 192) emit_i32(code, -1)                // mov r8, -1
+        emit_u8(code, 69) emit_u8(code, 49) emit_u8(code, 201)                                    // xor r9d, r9d
+        emit_u8(code, 184) emit_i32(code, 9)                                                      // mov eax, 9 (SYS_mmap)
+        emit_u8(code, 15) emit_u8(code, 5)                                                        // syscall
+        emit_u8(code, 72) emit_u8(code, 137) emit_u8(code, 195)                                   // mov rbx, rax (buf)
+        emit_u8(code, 106) emit_u8(code, 0)                                                       // push 0 (band=0..7)
+        let bl_band = vec_len(code)
+        // Fill 24-byte PutImage header at [rbx]
+        emit_u8(code, 199) emit_u8(code, 3) emit_i32(code, 2097545800)                            // [rbx+0]: 72, 2, 32006
+        emit_u8(code, 68) emit_u8(code, 137) emit_u8(code, 107) emit_u8(code, 4)                  // mov [rbx+4], r13d
+        emit_u8(code, 68) emit_u8(code, 137) emit_u8(code, 115) emit_u8(code, 8)                  // mov [rbx+8], r14d
+        emit_u8(code, 199) emit_u8(code, 67) emit_u8(code, 12) emit_i32(code, 3277440)            // [rbx+12]: w=640, h=50
+        emit_u8(code, 72) emit_u8(code, 139) emit_u8(code, 4) emit_u8(code, 36)                   // mov rax, [rsp] (band)
+        emit_u8(code, 72) emit_u8(code, 105) emit_u8(code, 192) emit_i32(code, 50)                // imul rax, rax, 50
+        emit_u8(code, 193) emit_u8(code, 224) emit_u8(code, 16)                                   // shl eax, 16 (dst_y<<16)
+        emit_u8(code, 137) emit_u8(code, 67) emit_u8(code, 16)                                    // mov [rbx+16], eax
+        emit_u8(code, 199) emit_u8(code, 67) emit_u8(code, 20) emit_i32(code, 6144)               // [rbx+20]: depth=24
+        // rsi = r15 + band * 64000; rdi = rbx + 24; r8d = 25
+        emit_u8(code, 72) emit_u8(code, 139) emit_u8(code, 4) emit_u8(code, 36)                   // mov rax, [rsp]
+        emit_u8(code, 72) emit_u8(code, 105) emit_u8(code, 240) emit_i32(code, 64000)             // imul rsi, rax, 64000
+        emit_u8(code, 76) emit_u8(code, 1) emit_u8(code, 254)                                     // add rsi, r15
+        emit_u8(code, 72) emit_u8(code, 141) emit_u8(code, 123) emit_u8(code, 24)                 // lea rdi, [rbx+24]
+        emit_u8(code, 65) emit_u8(code, 184) emit_i32(code, 25)                                   // mov r8d, 25
+        let bl_row = vec_len(code)
+        emit_u8(code, 185) emit_i32(code, 320)                                                    // mov ecx, 320
+        let bl_col = vec_len(code)
+        emit_u8(code, 139) emit_u8(code, 6)                                                       // mov eax, [rsi]
+        emit_u8(code, 137) emit_u8(code, 7)                                                       // mov [rdi], eax
+        emit_u8(code, 137) emit_u8(code, 71) emit_u8(code, 4)                                     // mov [rdi+4], eax
+        emit_u8(code, 137) emit_u8(code, 135) emit_i32(code, 2560)                                // mov [rdi+2560], eax
+        emit_u8(code, 137) emit_u8(code, 135) emit_i32(code, 2564)                                // mov [rdi+2564], eax
+        emit_u8(code, 72) emit_u8(code, 131) emit_u8(code, 198) emit_u8(code, 8)                  // add rsi, 8
+        emit_u8(code, 72) emit_u8(code, 131) emit_u8(code, 199) emit_u8(code, 8)                  // add rdi, 8
+        emit_u8(code, 255) emit_u8(code, 201)                                                     // dec ecx
+        emit_u8(code, 15) emit_u8(code, 133) emit_i32(code, bl_col - (vec_len(code) + 4))         // jnz bl_col
+        emit_u8(code, 72) emit_u8(code, 129) emit_u8(code, 199) emit_i32(code, 2560)              // add rdi, 2560
+        emit_u8(code, 65) emit_u8(code, 255) emit_u8(code, 200)                                   // dec r8d
+        emit_u8(code, 15) emit_u8(code, 133) emit_i32(code, bl_row - (vec_len(code) + 4))         // jnz bl_row
+        // Write 128024 bytes to fd (r12) handling partial writes
+        emit_u8(code, 72) emit_u8(code, 137) emit_u8(code, 222)                                   // mov rsi, rbx
+        emit_u8(code, 186) emit_i32(code, 128024)                                                 // mov edx, 128024
+        let bl_wr = vec_len(code)
+        emit_u8(code, 76) emit_u8(code, 137) emit_u8(code, 231)                                   // mov rdi, r12
+        emit_u8(code, 184) emit_i32(code, 1)                                                      // mov eax, 1 (SYS_write)
+        emit_u8(code, 15) emit_u8(code, 5)                                                        // syscall
+        emit_u8(code, 72) emit_u8(code, 133) emit_u8(code, 192)                                   // test rax, rax
+        emit_u8(code, 15) emit_u8(code, 142)                                                      // jle wdone
+        let bl_wdone_p = vec_len(code) emit_i32(code, 0)
+        emit_u8(code, 72) emit_u8(code, 1) emit_u8(code, 198)                                     // add rsi, rax
+        emit_u8(code, 72) emit_u8(code, 41) emit_u8(code, 194)                                    // sub rdx, rax
+        emit_u8(code, 15) emit_u8(code, 143) emit_i32(code, bl_wr - (vec_len(code) + 4))          // jg bl_wr
+        patch_i32(code, bl_wdone_p, vec_len(code) - (bl_wdone_p + 4))
+        // band += 1; if band < 8 jmp bl_band
+        emit_u8(code, 72) emit_u8(code, 255) emit_u8(code, 4) emit_u8(code, 36)                   // inc qword [rsp]
+        emit_u8(code, 72) emit_u8(code, 131) emit_u8(code, 60) emit_u8(code, 36) emit_u8(code, 8) // cmp qword [rsp], 8
+        emit_u8(code, 15) emit_u8(code, 140) emit_i32(code, bl_band - (vec_len(code) + 4))        // jl bl_band
+        emit_u8(code, 72) emit_u8(code, 131) emit_u8(code, 196) emit_u8(code, 8)                  // add rsp, 8
+        // SYS_munmap(rbx, 131072)
+        emit_u8(code, 72) emit_u8(code, 137) emit_u8(code, 223)                                   // mov rdi, rbx
+        emit_u8(code, 190) emit_i32(code, 131072)                                                 // mov esi, 131072
+        emit_u8(code, 184) emit_i32(code, 11)                                                     // mov eax, 11 (SYS_munmap)
+        emit_u8(code, 15) emit_u8(code, 5)                                                        // syscall
+        emit_u8(code, 65) emit_u8(code, 95) emit_u8(code, 65) emit_u8(code, 94)
+        emit_u8(code, 65) emit_u8(code, 93) emit_u8(code, 65) emit_u8(code, 92) emit_u8(code, 91) // pop r15..rbx
         return 1
     }
     if h == hash_fd_poll_read() {

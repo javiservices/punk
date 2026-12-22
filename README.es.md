@@ -12,7 +12,7 @@
 [![Zero Deps](https://img.shields.io/badge/deps-0%20LLVM%20%7C%200%20libc%20%7C%200%20GC-ff5252?style=flat-square)](#por-qué-smpl)
 [![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-2979ff?style=flat-square)](#licencia)
 
-[Inicio rápido](#-inicio-rápido) · [Juego 2D en 9.8 KB](#-juego-2d-nativo-en-98-kb) · [Benchmarks](#-benchmarks-reales) · [Capacidades](#-qué-incluye-v050) · [Roadmap](docs/ROADMAP.md) · [English](README.md)
+[Inicio rápido](#-inicio-rápido) · [DOOM 3D en 34 KB](#-doom-3d-en-34-kb-0-libc-0-libx11) · [Benchmarks](#-benchmarks-reales) · [Guía](docs/GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [English](README.md)
 
 </div>
 
@@ -44,15 +44,21 @@ println("Suma del 1 al 10 = {}", suma)
 
 ---
 
-## 🕹️ Juego 2D nativo en 9.8 KB (0 `libc`, 0 `libX11`)
+## 🔥 DOOM 3D en 34 KB (0 `libc`, 0 `libX11`, cero parpadeo)
 
-`smpl` incluye **smpl Breakout** ([examples/breakout.smpl](examples/breakout.smpl)): ventana nativa Linux X11 por socket Unix, teclado no bloqueante (`SYS_poll`), 24 ladrillos de colores, fuente bitmap y marcador en vivo a **60fps** — todo en un binario de **9.8 KB** sin librerías externas:
+`smpl` incluye **smpl-DOOM** ([examples/doom.smpl](examples/doom.smpl)): un motor 3D raycasting FPS completo a 60fps en 100 % `smpl` puro con **doble búfer X11 `Pixmap` (`x11_blit_2x` + `CopyArea`)**, texturas procedurales 16×16, niebla por distancia, **Imps pixel-art con Z-buffer, IA y bolas de fuego**, botiquines, escopeta con retroceso y fogonazo, minimapa y barra HUD clásica — todo en un binario estático de **34.4 KB**:
+
+```bash
+./smpl examples/doom.smpl /tmp/smpl_doom && /tmp/smpl_doom "$XAUTHORITY"
+```
+
+> **Controles:** `W`/`S` o `↑`/`↓` (mover) · `A`/`D` o `←`/`→` (girar) · `ESPACIO` (disparar) · `ESC` (salir).
+
+También incluye **smpl Breakout** ([examples/breakout.smpl](examples/breakout.smpl)), juego 2D nativo en X11 en **9.8 KB**:
 
 ```bash
 ./smpl examples/breakout.smpl /tmp/smpl_breakout && /tmp/smpl_breakout "$XAUTHORITY"
 ```
-
-> **Controles:** `A` / `D` o flechas `←` / `→` para mover la pala · `ESC` para salir.
 
 ---
 

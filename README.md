@@ -12,7 +12,7 @@
 [![Zero Deps](https://img.shields.io/badge/deps-0%20LLVM%20%7C%200%20libc%20%7C%200%20GC-ff5252?style=flat-square)](#why-smpl)
 [![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-2979ff?style=flat-square)](#license)
 
-[Quick Start](#-quick-start) · [9.8 KB 2D Game](#-native-2d-game-in-98-kb) · [Benchmarks](#-real-benchmarks) · [Features](#-whats-in-v050) · [Roadmap](docs/ROADMAP.md) · [Español](README.es.md)
+[Quick Start](#-quick-start) · [3D DOOM in 34 KB](#-3d-doom-in-34-kb-0-libc-0-libx11) · [Benchmarks](#-real-benchmarks) · [Guide](docs/GUIDE.md) · [Roadmap](docs/ROADMAP.md) · [Español](README.es.md)
 
 </div>
 
@@ -44,15 +44,21 @@ println("Suma del 1 al 10 = {}", suma)
 
 ---
 
-## 🕹️ Native 2D Game in 9.8 KB (0 `libc`, 0 `libX11`)
+## 🔥 3D DOOM in 34 KB (0 `libc`, 0 `libX11`, Zero Flicker)
 
-`smpl` ships with **smpl Breakout** ([examples/breakout.smpl](examples/breakout.smpl)): a playable 60fps native Linux X11 window over Unix sockets, non-blocking keyboard input (`SYS_poll`), 24 colored bricks, bitmap font, and live score — all in a **9.8 KB** standalone executable with zero external libraries:
+`smpl` ships with **smpl-DOOM** ([examples/doom.smpl](examples/doom.smpl)) — a full 60fps 3D raycasting FPS built in 100% pure `smpl` with **double-buffered X11 Pixmap blitting (`x11_blit_2x` + `CopyArea`)**, procedural 16×16 wall textures, distance fog, Z-buffered pixel-art **Imps with AI & flying fireballs**, medkits, pixel-art shotgun with recoil/muzzle flash, minimap, and a classic DOOM status bar — all inside a **34.4 KB** static executable:
+
+```bash
+./smpl examples/doom.smpl /tmp/smpl_doom && /tmp/smpl_doom "$XAUTHORITY"
+```
+
+> **Controls:** `W`/`S` or `↑`/`↓` (move) · `A`/`D` or `←`/`→` (turn) · `SPACE` (shoot) · `ESC` (quit).
+
+Also included: **smpl Breakout** ([examples/breakout.smpl](examples/breakout.smpl)), a playable 60fps 2D X11 game in **9.8 KB**:
 
 ```bash
 ./smpl examples/breakout.smpl /tmp/smpl_breakout && /tmp/smpl_breakout "$XAUTHORITY"
 ```
-
-> **Controls:** `A` / `D` or `←` / `→` to move the paddle · `ESC` to quit.
 
 ---
 
