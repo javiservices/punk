@@ -1,0 +1,17 @@
+# Binarios temporales y de prueba
+/fib
+/salida
+/smpl_app
+/smpl.lock
+*.bin
+*.wasm
+*.elf
+*.o
+*.out
+
+# Temporales del sistema y editores
+.DS_Store
+*~
+*.swp
+.vscode/
+.idea/
