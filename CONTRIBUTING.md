@@ -1,18 +1,18 @@
-# Contributing to smpl
+# Contributing to punk
 
-Thank you for your interest in contributing to **smpl**!
+Thank you for your interest in contributing to **punk**!
 
-`smpl` is a **100% self-hosted** compiler (no C, no Rust, no LLVM, no `as`/`ld`/`libc`). Every change to the compiler must preserve the **byte-for-byte reproducible fixed point** (`stage2 == stage3`).
+`punk` is a **100% self-hosted** compiler (no C, no Rust, no LLVM, no `as`/`ld`/`libc`). Every change to the compiler must preserve the **byte-for-byte reproducible fixed point** (`stage2 == stage3`).
 
 ## Development Workflow
 
-1. Edit [selfhost/smplc_boot.smpl](selfhost/smplc_boot.smpl) or modules under `selfhost/` and `examples/`.
-2. If you modified `selfhost/smplc_boot.smpl`, run the 3-stage bootstrap and verify the fixed point:
+1. Edit [selfhost/punkc_boot.pnk](selfhost/punkc_boot.pnk) or modules under `selfhost/` and `examples/`.
+2. If you modified `selfhost/punkc_boot.pnk`, run the 3-stage bootstrap and verify the fixed point:
    ```bash
-   ./smpl selfhost/smplc_boot.smpl /tmp/s1
-   /tmp/s1 selfhost/smplc_boot.smpl /tmp/s2
-   /tmp/s2 selfhost/smplc_boot.smpl /tmp/s3
-   cmp /tmp/s2 /tmp/s3 && cp /tmp/s3 ./smplc
+   ./punk selfhost/punkc_boot.pnk /tmp/s1
+   /tmp/s1 selfhost/punkc_boot.pnk /tmp/s2
+   /tmp/s2 selfhost/punkc_boot.pnk /tmp/s3
+   cmp /tmp/s2 /tmp/s3 && cp /tmp/s3 ./punkc
    rm -f /tmp/s1 /tmp/s2 /tmp/s3
    ```
 3. Run the full verification suites:
@@ -22,8 +22,8 @@ Thank you for your interest in contributing to **smpl**!
    ```
 4. Check formatting and built-in unit tests:
    ```bash
-   ./smpl fmt selfhost/smplc_boot.smpl
-   ./smpl test examples/verify_all.smpl
+   ./punk fmt selfhost/punkc_boot.pnk
+   ./punk test examples/verify_all.pnk
    ```
 
 ## Project Principles

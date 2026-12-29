@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Differential testing: compara salida de smpl (100% self-hosted) contra gcc -O3!
-cat > /tmp/diff_smpl.smpl << 'EOF'
+# Differential testing: compara salida de punk (100% self-hosted) contra gcc -O3!
+cat > /tmp/diff_punk.pnk << 'EOF'
 fn fib(n: i64) -> i64 {
     if n <= 1 { return n }
     return fib(n - 1) + fib(n - 2)
@@ -37,14 +37,14 @@ int main(void) {
 EOF
 
 gcc -O3 /tmp/diff_c.c -o /tmp/diff_c_bin
-OUT_SMPL=$(./smpl /tmp/diff_smpl.smpl)
+OUT_PUNK=$(./punk /tmp/diff_punk.pnk)
 OUT_GCC=$(/tmp/diff_c_bin)
-rm -f /tmp/diff_smpl.smpl /tmp/diff_c.c /tmp/diff_c_bin
+rm -f /tmp/diff_punk.pnk /tmp/diff_c.c /tmp/diff_c_bin
 
-echo "smpl : $OUT_SMPL"
+echo "punk : $OUT_PUNK"
 echo "gcc  : $OUT_GCC"
-if [ "$OUT_SMPL" = "$OUT_GCC" ]; then
-    echo "DIFFERENTIAL TEST OK (smpl == gcc -O3)!"
+if [ "$OUT_PUNK" = "$OUT_GCC" ]; then
+    echo "DIFFERENTIAL TEST OK (punk == gcc -O3)!"
     exit 0
 else
     echo "DIFFERENTIAL TEST FAILED!"

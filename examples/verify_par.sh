@@ -1,33 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Compilación y verificación paralela multi-núcleo de todas las suites smpl
-echo "=== smpl Parallel Build & Verify (multi-core) ==="
+# Compilación y verificación paralela multi-núcleo de todas las suites punk
+echo "=== punk Parallel Build & Verify (multi-core) ==="
 FILES=(
-    examples/verify_all.smpl
-    examples/hola.smpl
-    examples/bench_loop.smpl
-    examples/bench_fib.smpl
-    selfhost/smpl_ssa.smpl
-    selfhost/smpl_safety.smpl
-    selfhost/smpl_targets.smpl
-    selfhost/smpl_formats.smpl
-    selfhost/smpl_fmt.smpl
-    selfhost/smpl_bench.smpl
-    selfhost/smpl_arena.smpl
-    selfhost/smpl_typesys.smpl
-    selfhost/smpl_debug.smpl
-    selfhost/smpl_json.smpl
-    selfhost/smpl_fpu.smpl
-    selfhost/smpl_fuzz.smpl
-    selfhost/smpl_core_check.smpl
-    selfhost/smpl_ext.smpl
+    examples/verify_all.pnk
+    examples/hola.pnk
+    examples/bench_loop.pnk
+    examples/bench_fib.pnk
+    selfhost/punk_ssa.pnk
+    selfhost/punk_safety.pnk
+    selfhost/punk_targets.pnk
+    selfhost/punk_formats.pnk
+    selfhost/punk_fmt.pnk
+    selfhost/punk_bench.pnk
+    selfhost/punk_arena.pnk
+    selfhost/punk_typesys.pnk
+    selfhost/punk_debug.pnk
+    selfhost/punk_json.pnk
+    selfhost/punk_fpu.pnk
+    selfhost/punk_fuzz.pnk
+    selfhost/punk_core_check.pnk
+    selfhost/punk_ext.pnk
 )
 
 PIDS=()
 for f in "${FILES[@]}"; do
-    out="/tmp/smpl_par_$$_$(basename "$f" .smpl)"
-    ./smpl "$f" "$out" &
+    out="/tmp/punk_par_$$_$(basename "$f" .pnk)"
+    ./punk "$f" "$out" &
     PIDS+=("$!")
 done
 
@@ -36,6 +36,6 @@ for pid in "${PIDS[@]}"; do
     wait "$pid" || FAIL=$((FAIL + 1))
 done
 
-rm -f /tmp/smpl_par_$$_*
+rm -f /tmp/punk_par_$$_*
 echo "Compiled ${#FILES[@]} modules in parallel (failures = $FAIL)"
 exit "$FAIL"

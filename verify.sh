@@ -1,32 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== smpl Master Verification Suite (100% self-hosted) ==="
-./smpl examples/verify_all.smpl
-./smpl examples/hola.smpl
-./smpl examples/bench_loop.smpl
-./smpl examples/bench_fib.smpl
-./smpl selfhost/smpl_ssa.smpl
-./smpl selfhost/smpl_safety.smpl
-./smpl selfhost/smpl_targets.smpl
-./smpl selfhost/smpl_formats.smpl
-./smpl selfhost/smpl_fmt.smpl
-./smpl selfhost/smpl_bench.smpl
-./smpl selfhost/smpl_arena.smpl
-./smpl selfhost/smpl_typesys.smpl
-./smpl selfhost/smpl_debug.smpl
-./smpl selfhost/smpl_json.smpl
-./smpl selfhost/smpl_fpu.smpl
-./smpl selfhost/smpl_lsp.smpl | python3 -m json.tool > /dev/null
-./smpl selfhost/smpl_fuzz.smpl
-./smpl selfhost/smpl_core_check.smpl
-./smpl selfhost/smpl_ext.smpl
+echo "=== punk Master Verification Suite (100% self-hosted) ==="
+./punk examples/verify_all.pnk
+./punk examples/hola.pnk
+./punk examples/bench_loop.pnk
+./punk examples/bench_fib.pnk
+./punk selfhost/punk_ssa.pnk
+./punk selfhost/punk_safety.pnk
+./punk selfhost/punk_targets.pnk
+./punk selfhost/punk_formats.pnk
+./punk selfhost/punk_fmt.pnk
+./punk selfhost/punk_bench.pnk
+./punk selfhost/punk_arena.pnk
+./punk selfhost/punk_typesys.pnk
+./punk selfhost/punk_debug.pnk
+./punk selfhost/punk_json.pnk
+./punk selfhost/punk_fpu.pnk
+./punk selfhost/punk_lsp.pnk | python3 -m json.tool > /dev/null
+./punk selfhost/punk_fuzz.pnk
+./punk selfhost/punk_core_check.pnk
+./punk selfhost/punk_ext.pnk
 ./examples/diff_test.sh
 
 # Fixed-point self-hosting verification
-./smpl selfhost/smplc_boot.smpl /tmp/smplc_fp
-cmp ./smplc /tmp/smplc_fp
-rm -f /tmp/smplc_fp /tmp/rv32 /tmp/a64b /tmp/wasm /tmp/pe32 /tmp/maco /tmp/uf2b /tmp/thmb /tmp/fz1 /tmp/t65 /tmp/fpu
+./punk selfhost/punkc_boot.pnk /tmp/punkc_fp
+cmp ./punkc /tmp/punkc_fp
+rm -f /tmp/punkc_fp /tmp/rv32 /tmp/a64b /tmp/wasm /tmp/pe32 /tmp/maco /tmp/uf2b /tmp/thmb /tmp/fz1 /tmp/t65 /tmp/fpu
 
 echo ""
 echo "=== ALL 19 SUITES + DIFFERENTIAL TEST + FIXED POINT PASSED! ==="

@@ -1,4 +1,4 @@
-name: smpl CI (100% self-hosted)
+name: punk CI (100% self-hosted)
 
 on:
   push:
@@ -15,12 +15,12 @@ jobs:
         run: ./examples/verify_par.sh
       - name: Reproducible build verification
         run: |
-          ./smpl examples/verify_all.smpl /tmp/ci_a
-          ./smpl examples/verify_all.smpl /tmp/ci_b
+          ./punk examples/verify_all.pnk /tmp/ci_a
+          ./punk examples/verify_all.pnk /tmp/ci_b
           cmp /tmp/ci_a /tmp/ci_b
           rm -f /tmp/ci_a /tmp/ci_b
       - name: Live stdio LSP JSON-RPC 2.0 handshake test
         run: |
-          ./smpl selfhost/smpl_lsp_stdio.smpl /tmp/smpl_lsp
-          printf 'Content-Length: 46\r\n\r\n{"jsonrpc":"2.0","id":1,"method":"initialize"}Content-Length: 44\r\n\r\n{"jsonrpc":"2.0","id":2,"method":"shutdown"}' | /tmp/smpl_lsp | grep -q '"smpl-lsp"'
-          rm -f /tmp/smpl_lsp
+          ./punk selfhost/punk_lsp_stdio.pnk /tmp/punk_lsp
+          printf 'Content-Length: 46\r\n\r\n{"jsonrpc":"2.0","id":1,"method":"initialize"}Content-Length: 44\r\n\r\n{"jsonrpc":"2.0","id":2,"method":"shutdown"}' | /tmp/punk_lsp | grep -q '"punk-lsp"'
+          rm -f /tmp/punk_lsp

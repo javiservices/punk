@@ -1,19 +1,19 @@
-# smpl Language & Compiler Guide (v0.5.0)
+# punk Language & Compiler Guide (v0.5.0)
 
-Welcome to **smpl** — a 100% self-hosted systems and desktop programming language built from scratch in x86-64 machine code with **zero C, zero Rust, zero LLVM, zero `as`/`ld`, zero `libc`, and zero Garbage Collector**.
+Welcome to **punk** — a 100% self-hosted systems and desktop programming language built from scratch in x86-64 machine code with **zero C, zero Rust, zero LLVM, zero `as`/`ld`, zero `libc`, and zero Garbage Collector**.
 
 ---
 
 ## 1. Running & Compiling Programs
 
-`smpl` supports both instant script execution and standalone static ELF64 compilation:
+`punk` supports both instant script execution and standalone static ELF64 compilation:
 
 ```bash
 # Run directly (compiles to a temporary ELF64, runs, and cleans up in ~1.9 ms)
-./smpl examples/hello.smpl
+./punk examples/hello.pnk
 
 # Compile to a standalone static Linux x86-64 executable
-./smpl examples/hello.smpl my_app
+./punk examples/hello.pnk my_app
 ./my_app
 ```
 
@@ -21,16 +21,16 @@ Welcome to **smpl** — a 100% self-hosted systems and desktop programming langu
 
 | Command | Description |
 | --- | --- |
-| `./smpl <file.smpl>` | Compile & run immediately (script mode or `fn main()`) |
-| `./smpl <in.smpl> <out>` | Compile to static ELF64 executable `<out>` |
-| `./smpl --target=<t> <in> <out>` | Cross-compile (`elf`, `bin`, `wasm`, `rv32`, `arm64`, `pe32`, `macho`, `esp32c3`) |
-| `./smpl --ssa <in.smpl> <out>` | Compile via AST → SSA → Constant Folding / CSE / DCE → ELF64 |
-| `./smpl ast <file.smpl>` | Parse into explicit AST with multi-error recovery (`E050`) |
-| `./smpl fmt <file.smpl>` | Check delimiter balance (`{}`, `()`, `[]`) & line/byte stats (`E040`) |
-| `./smpl test <file.smpl>` | Compile & run assertions (`TEST PASS` / `TEST FAIL`) |
-| `./smpl init` | Create `smpl.toml` and `smpl.lock` in the current directory |
-| `./smpl build` | Build the `entry` in `smpl.toml` → `smpl_app` and update `smpl.lock` |
-| `./smpl --version` / `--help` | Show version and CLI usage |
+| `./punk <file.pnk>` | Compile & run immediately (script mode or `fn main()`) |
+| `./punk <in.pnk> <out>` | Compile to static ELF64 executable `<out>` |
+| `./punk --target=<t> <in> <out>` | Cross-compile (`elf`, `bin`, `wasm`, `rv32`, `arm64`, `pe32`, `macho`, `esp32c3`) |
+| `./punk --ssa <in.pnk> <out>` | Compile via AST → SSA → Constant Folding / CSE / DCE → ELF64 |
+| `./punk ast <file.pnk>` | Parse into explicit AST with multi-error recovery (`E050`) |
+| `./punk fmt <file.pnk>` | Check delimiter balance (`{}`, `()`, `[]`) & line/byte stats (`E040`) |
+| `./punk test <file.pnk>` | Compile & run assertions (`TEST PASS` / `TEST FAIL`) |
+| `./punk init` | Create `punk.toml` and `punk.lock` in the current directory |
+| `./punk build` | Build the `entry` in `punk.toml` → `punk_app` and update `punk.lock` |
+| `./punk --version` / `--help` | Show version and CLI usage |
 
 ---
 
@@ -39,7 +39,7 @@ Welcome to **smpl** — a 100% self-hosted systems and desktop programming langu
 ### Zero-Boilerplate Script Mode
 You do not need `fn main()` for scripts — top-level statements run directly, even alongside `fn`, `struct`, `enum`, and `const` definitions:
 
-```smpl
+```punk
 const SCALE = 2
 
 fn double_it(x: i64) -> i64 {
@@ -53,14 +53,14 @@ println("Answer = {}", answer)
 ### Variables & Immutability
 Variables are **immutable by default**. Attempting to reassign a `let` variable without `mut` triggers compile-time error **`E023`**:
 
-```smpl
+```punk
 let x = 10          // immutable
 let mut y = 20      // mutable
 y += 5              // ok: += -= *= /= %= &= |= ^= <<= >>=
 ```
 
 ### Control Flow
-```smpl
+```punk
 if x < 10 {
     println("small")
 } else if x == 10 {
@@ -87,8 +87,8 @@ match n {
 ```
 
 ### Structs, Enums & Multi-File Imports
-```smpl
-import "path/to/utils.smpl"
+```punk
+import "path/to/utils.pnk"
 
 enum State { Idle, Running, Done }
 
@@ -106,7 +106,7 @@ println("({}, {})", p.x, p.y)
 
 ## 3. Memory Safety, Ownership & Automatic RAII
 
-`smpl` enforces memory safety **without a Garbage Collector**:
+`punk` enforces memory safety **without a Garbage Collector**:
 
 1. **Move semantics (`E020`–`E024`):** Heap-backed `VecI64` values are moved on `let w = v`. Using, borrowing, assigning, or moving `v` afterward aborts compilation with `[line:col] error[E020..E024]`.
 2. **Aliasing XOR mutability (`E025`):** Passing two simultaneous `&mut` references to the same variable in a call (`f(&mut v, &mut v)`) is rejected at compile time.
@@ -149,22 +149,22 @@ println("({}, {})", p.x, p.y)
 
 | Example | Description | How to Run |
 | --- | --- | --- |
-| [examples/hello.smpl](../examples/hello.smpl) | Zero-boilerplate script | `./smpl examples/hello.smpl` |
-| [examples/doom.smpl](../examples/doom.smpl) | **34.4 KB 3D DOOM-style FPS** (double-buffered Pixmap, textures, Z-buffered Imps, fireballs, HUD) | `./smpl examples/doom.smpl /tmp/smpl_doom && /tmp/smpl_doom "$XAUTHORITY"` |
-| [examples/breakout.smpl](../examples/breakout.smpl) | **9.8 KB 2D Breakout** (60fps X11, bitmap HUD) | `./smpl examples/breakout.smpl /tmp/smpl_breakout && /tmp/smpl_breakout "$XAUTHORITY"` |
-| [examples/http_server.smpl](../examples/http_server.smpl) | Zero-`libc` TCP + HTTP/1.1 loopback server & client | `./smpl examples/http_server.smpl` |
-| [examples/esp32_blink.smpl](../examples/esp32_blink.smpl) | Bare-metal RISC-V `RV32IM` + Espressif `0xE9` firmware for ESP32-C3 | `./smpl --target=esp32c3 examples/esp32_blink.smpl /tmp/esp32c3.bin` |
-| [selfhost/smpl_lsp_stdio.smpl](../selfhost/smpl_lsp_stdio.smpl) | Live JSON-RPC 2.0 stdio LSP server | `./smpl selfhost/smpl_lsp_stdio.smpl /tmp/smpl_lsp` |
+| [examples/hello.pnk](../examples/hello.pnk) | Zero-boilerplate script | `./punk examples/hello.pnk` |
+| [examples/doom.pnk](../examples/doom.pnk) | **34.4 KB 3D DOOM-style FPS** (double-buffered Pixmap, textures, Z-buffered Imps, fireballs, HUD) | `./punk examples/doom.pnk /tmp/punk_doom && /tmp/punk_doom "$XAUTHORITY"` |
+| [examples/breakout.pnk](../examples/breakout.pnk) | **9.8 KB 2D Breakout** (60fps X11, bitmap HUD) | `./punk examples/breakout.pnk /tmp/punk_breakout && /tmp/punk_breakout "$XAUTHORITY"` |
+| [examples/http_server.pnk](../examples/http_server.pnk) | Zero-`libc` TCP + HTTP/1.1 loopback server & client | `./punk examples/http_server.pnk` |
+| [examples/esp32_blink.pnk](../examples/esp32_blink.pnk) | Bare-metal RISC-V `RV32IM` + Espressif `0xE9` firmware for ESP32-C3 | `./punk --target=esp32c3 examples/esp32_blink.pnk /tmp/esp32c3.bin` |
+| [selfhost/punk_lsp_stdio.pnk](../selfhost/punk_lsp_stdio.pnk) | Live JSON-RPC 2.0 stdio LSP server | `./punk selfhost/punk_lsp_stdio.pnk /tmp/punk_lsp` |
 
 ---
 
 ## 6. How Self-Hosting Works
 
-The entire compiler lives in [selfhost/smplc_boot.smpl](../selfhost/smplc_boot.smpl). You can rebuild the compiler from itself and verify byte-for-byte reproducibility at any time:
+The entire compiler lives in [selfhost/punkc_boot.pnk](../selfhost/punkc_boot.pnk). You can rebuild the compiler from itself and verify byte-for-byte reproducibility at any time:
 
 ```bash
-./smpl selfhost/smplc_boot.smpl /tmp/s1
-/tmp/s1 selfhost/smplc_boot.smpl /tmp/s2
-/tmp/s2 selfhost/smplc_boot.smpl /tmp/s3
+./punk selfhost/punkc_boot.pnk /tmp/s1
+/tmp/s1 selfhost/punkc_boot.pnk /tmp/s2
+/tmp/s2 selfhost/punkc_boot.pnk /tmp/s3
 cmp /tmp/s2 /tmp/s3 && echo "Byte-for-byte fixed point verified!"
 ```

@@ -1,15 +1,15 @@
-# smpl Language Specification (v0.1)
+# punk Language Specification (v0.1)
 
 ## 1. Philosophy
-**smpl** is designed around three goals:
-1. **Maximum native speed**: AOT compilation to C11 with `restrict` annotations, `always_inline` runtime primitives, branch prediction hints (`SMPL_LIKELY`/`SMPL_UNLIKELY`), and `-O3 -march=native -flto` optimization via Clang/GCC. Zero VM, zero garbage collector, zero hidden allocations.
+**punk** is designed around three goals:
+1. **Maximum native speed**: AOT compilation to C11 with `restrict` annotations, `always_inline` runtime primitives, branch prediction hints (`PUNK_LIKELY`/`PUNK_UNLIKELY`), and `-O3 -march=native -flto` optimization via Clang/GCC. Zero VM, zero garbage collector, zero hidden allocations.
 2. **Maximum memory safety without lifetime soup**: Affine ownership (move semantics) + second-class borrows (`&T` and `&mut T`) enforcing **aliasing XOR mutability** at compile time. Because references cannot be returned from functions or stored inside structs, dangling pointers are impossible by construction and programmers never write `<'a>` lifetime annotations.
 3. **Desktop-first runtime**: Built-in monotonic timers, zero-jitter `Arena` bump allocator, bounds-checked `VecI64`/`VecF64`, RAII `str`, and a native X11 desktop windowing module (`win_*`) that is only linked when used.
 
 ## 2. Types
 - **Copy primitives**: `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, `u64`, `f32`, `f64`, `bool`, `void`.
 - **Owned (move-only, RAII `drop`)**: `str`, `VecI64`, `VecF64`, `Arena`, `Window`.
-- **User `struct`**: Transitively `Copy` if all fields are `Copy`; otherwise automatically move-only with a compiler-generated recursive destructor (`smpl_drop_struct_<Name>`).
+- **User `struct`**: Transitively `Copy` if all fields are `Copy`; otherwise automatically move-only with a compiler-generated recursive destructor (`punk_drop_struct_<Name>`).
 - **Second-class borrows**: `&T` (shared immutable) and `&mut T` (exclusive mutable). Cannot be nested, stored in structs, or returned from functions.
 
 ## 3. Safety Diagnostics
